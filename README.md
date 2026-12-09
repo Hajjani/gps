@@ -1,4 +1,4 @@
-# GPS: General Problem Solver
+<h1 align="center">🧭 GPS: General Problem Solver</h1>
 
 GPS is a local web application that uses two cooperating LLM agents to solve problems autonomously. **Model 1** is the planner: it breaks the problem into steps, tracks progress, and guides the work. **Model 2** is the solver: it writes and runs files inside a sandboxed workspace, using commands and web search to complete each step.
 
