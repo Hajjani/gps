@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GPS — Setup</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% set m1api = form.get('m1_api', providers[0].id) %}
+{% set m2api = form.get('m2_api', providers[0].id) %}
+{% set m1p = provider_map.get(m1api, providers[0]) %}
+{% set m2p = provider_map.get(m2api, providers[0]) %}
+{% set sel_privilege = form.get('privilege', 'allow_all') %}
+{% set sel_theme = form.get('theme', 'dark') %}
+<div class="container">
+  <header class="row between center">
+    <div>
+      <h1>🧭 GPS: General Problem Solver</h1>
+      <p>Configure your problem and models, then launch the agent from your browser.</p>
+    </div>
+    <div class="theme-toggle" title="Toggle light/dark mode">
+      <button id="btnTheme" class="btn btn-outline">🌙 Dark</button>
+    </div>
+  </header>
+
+  {% if error %}
+  <div class="alert alert-error">{{ error }}</div>
+  {% endif %}
+
+  <form id="setupForm" class="card" method="post" action="{{ url_for('setup') }}" novalidate>
+    <div class="section">
+      <h2>1. Problem to solve</h2>
+      <label for="fieldProblem">What problem should GPS solve?</label>
+      <textarea name="problem" id="fieldProblem" rows="3" required placeholder="e.g. Write a Python script that reads a CSV, analyzes it, and plots a chart">{{ form.get('problem', '') }}</textarea>
+      <span class="field-err" id="errProblem" style="display:none;">This field is required.</span>
+    </div>
+
+    <div class="section">
+      <h2>2. Working directory</h2>
+      <div class="row between center gap">
+        <input type="text" name="work_dir" id="fieldWorkDir" value="{{ form.get('work_dir', './gps_workspace') }}" required placeholder="Select or type a folder path...">
+        <button type="button" id="btnPickFolder" class="btn">📁 Choose folder</button>
+      </div>
+      <span class="field-err" id="errWorkDir" style="display:none;">Please select or enter a working directory.</span>
+      <p class="hint">Files the agent creates (steps.md, knowledge.md, nutchell.md, etc.) go here. The folder is resolved on the machine running GPS.</p>
+    </div>
+
+    <div class="grid">
+      {% for prefix, label in [('m1', 'Model 1 — Planner / Summarizer'), ('m2', 'Model 2 — Step Solver')] %}
+      {% set curp = m1p if prefix == 'm1' else m2p %}
+      <div class="card model-card">
+        <h3>{{ label }}</h3>
+        <div class="row between center gap">
+          <select name="{{ prefix }}_api" id="field{{ prefix | upper }}Api" required>
+            {% for p in providers %}
+            <option value="{{ p.id }}" {% if (m1api if prefix == 'm1' else m2api) == p.id %}selected{% endif %}>{{ p.name }}{% if p.custom %} •{% endif %}</option>
+            {% endfor %}
+          </select>
+          <button type="button" id="btnAddProv{{ prefix[1] }}" class="btn btn-outline small">+ Add provider</button>
+        </div>
+        <span class="field-err" id="err{{ prefix | upper }}Api" style="display:none;">Select an API provider.</span>
+        <input type="hidden" name="{{ prefix }}_base_url" id="field{{ prefix | upper }}BaseUrl" value="{{ form.get(prefix ~ '_base_url') or curp.base_url }}">
+        <div class="row between center gap">
+          <input type="text" name="{{ prefix }}_api_key" id="field{{ prefix | upper }}ApiKey" value="{{ form.get(prefix ~ '_api_key', '') }}" placeholder="{{ 'API key (required)' if curp.needs_key else 'API key (optional)' }}">
+        </div>
+        <p class="hint">Endpoint: <code id="endpoint{{ prefix[1] }}">{{ curp.base_url or 'provider default' }}</code> — set automatically.</p>
+        <div class="row between center gap">
+          <input type="text" name="{{ prefix }}_model" id="field{{ prefix | upper }}Model" list="modelList{{ prefix[1] }}" value="{{ form.get(prefix ~ '_model') or curp.default_model }}" required placeholder="Model name" autocomplete="off">
+          <button type="button" id="btnModels{{ prefix[1] }}" class="btn btn-outline small" title="Fetch models from the provider">↻ Models</button>
+        </div>
+        <datalist id="modelList{{ prefix[1] }}"></datalist>
+        <span class="muted" id="modelStatus{{ prefix[1] }}"></span>
+        <span class="field-err" id="err{{ prefix | upper }}Model" style="display:none;">Model name is required.</span>
+        <div class="row between center gap">
+          <input type="text" name="{{ prefix }}_temperature" id="field{{ prefix | upper }}Temperature" value="{{ form.get(prefix ~ '_temperature', '0.3') }}" required placeholder="Temperature">
+          <input type="text" name="{{ prefix }}_max_tokens" id="field{{ prefix | upper }}MaxTokens" value="{{ form.get(prefix ~ '_max_tokens', '4096') }}" required placeholder="Max tokens">
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="section">
+      <h2>3. Agent options</h2>
+      <div class="grid">
+        <div>
+          <label for="fieldMaxIter">Max iterations</label>
+          <input type="text" name="max_iterations" id="fieldMaxIter" value="{{ form.get('max_iterations', '50') }}" required>
+        </div>
+        <div>
+          <label class="inline" for="fieldSearch">Enable DuckDuckGo web search</label>
+          <input type="checkbox" name="enable_search" id="fieldSearch" value="on" {% if (form and form.get('enable_search')) or (not form) %}checked{% endif %}>
+        </div>
+        <div>
+          <label for="fieldPrivilege">Privilege mode</label>
+          <select name="privilege" id="fieldPrivilege" required>
+            <option value="allow_all" {% if sel_privilege == 'allow_all' %}selected{% endif %}>Allow all (auto)</option>
+            <option value="ask" {% if sel_privilege == 'ask' %}selected{% endif %}>Ask (confirm in browser)</option>
+            <option value="block_all" {% if sel_privilege == 'block_all' %}selected{% endif %}>Block all</option>
+          </select>
+        </div>
+        <div>
+          <label for="fieldTheme">Theme</label>
+          <select name="theme" id="fieldTheme" required>
+            <option value="dark" {% if sel_theme == 'dark' %}selected{% endif %}>Dark</option>
+            <option value="light" {% if sel_theme == 'light' %}selected{% endif %}>Light</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" id="btnSubmit" class="btn btn-primary" disabled>🚀 Start Agent → Open Dashboard</button>
+      <span class="muted" id="submitHint">Fill in all required fields above to enable.</span>
+    </div>
+  </form>
+
+  <div class="card" id="customProviderCard" style="display:none;">
+    <h3>➕ Add a custom API provider</h3>
+    <p>Use this for any OpenAI-compatible endpoint not listed above.</p>
+    <div class="grid">
+      <div><label for="cProvId">Provider ID</label><input type="text" id="cProvId" placeholder="e.g. my-llm" required></div>
+      <div><label for="cProvName">Display name</label><input type="text" id="cProvName" placeholder="e.g. My LLM" required></div>
+      <div><label for="cProvBaseUrl">Base URL</label><input type="text" id="cProvBaseUrl" placeholder="https://api.example.com/v1" required></div>
+      <div><label for="cProvModel">Default model</label><input type="text" id="cProvModel" placeholder="model-name"></div>
+      <div class="align-end"><label class="inline" for="cProvKey">Requires API key</label><input type="checkbox" id="cProvKey"></div>
+    </div>
+    <span class="field-err" id="errProvCard" style="display:none;"></span>
+    <div class="toolbar-row row gap center">
+      <button type="button" id="btnSaveProv" class="btn btn-primary">Save provider</button>
+      <button type="button" id="btnCancelProv" class="btn btn-outline">Cancel</button>
+    </div>
+  </div>
+
+  <footer>
+    <p>Runs locally at <code>http://127.0.0.1:5000</code>. Data stays on your machine except LLM/search calls you configure.</p>
+  </footer>
+</div>
+
+<script>
+window.__SETUP__ = true;
+</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

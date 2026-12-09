@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GPS — Dashboard</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body data-theme="{{ theme }}">
+<div class="container">
+  <header class="row between center">
+    <div>
+      <h1>🧭 GPS Dashboard</h1>
+    </div>
+    <div class="row gap center">
+      <span class="badge" id="statusBadge">{{ status }}</span>
+      <button id="btnTheme" class="btn btn-outline">🌙 Dark</button>
+    </div>
+  </header>
+
+  <div class="status-bar row between center">
+    <span class="badge" id="statusBadge2">{{ status }}</span>
+    <span id="modelInfo">M1: – | M2: –</span>
+  </div>
+
+  <div class="problem-box">
+    <strong>Problem:</strong> <span id="problemText">{{ problem }}</span>
+  </div>
+
+  <div id="agentError" class="alert alert-error hidden"></div>
+  <div class="toolbar row gap center wrap">
+    <button id="btnStart" class="btn btn-success">Start</button>
+    <button id="btnPause" class="btn btn-warning" disabled>Pause</button>
+    <button id="btnResume" class="btn btn-info" disabled>Resume</button>
+    <button id="btnStop" class="btn btn-danger" disabled>Stop</button>
+    <button id="btnReset" class="btn btn-outline">Reset</button>
+    <button id="btnSetup" class="btn btn-outline">Change config</button>
+  </div>
+
+  <!-- Approval requests (web "ask" mode) -->
+  <section id="approvalsSection" class="card hidden">
+    <h2>⏳ Privilege approvals</h2>
+    <div id="approvalsList">Loading...</div>
+  </section>
+
+  <div class="main-grid">
+    <!-- Logs -->
+    <section class="card logs-card">
+      <div class="card-header row between center">
+        <h2>📜 Logs</h2>
+        <div class="row gap center">
+          <button id="btnClearLogs" class="btn btn-outline small">Clear</button>
+          <span class="muted" id="logCount">0 lines</span>
+        </div>
+      </div>
+      <div id="logs" class="log-pane"></div>
+    </section>
+
+    <!-- Files -->
+    <section class="card files-card">
+      <div class="card-header row between center">
+        <h2>📁 Files</h2>
+        <button id="btnRefreshFiles" class="btn btn-outline small">Refresh</button>
+      </div>
+      <div class="tabs row gap center">
+        <button class="tab active" data-tab="root">Workspace root</button>
+        <button class="tab" data-tab="exp">ExperDir</button>
+      </div>
+      <div id="fileList" class="file-pane"></div>
+      <div id="fileEditor" class="hidden">
+        <div id="filePath" class="muted small"></div>
+        <textarea id="fileContent" rows="10"></textarea>
+        <div class="toolbar-row row gap center" style="margin-top:8px;">
+          <button id="btnSaveFile" class="btn btn-primary">Save</button>
+          <button id="btnCancelFile" class="btn btn-outline">Cancel</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <p>Logs auto-refresh every second. Privileged commands (in "ask" mode) appear above for approval.</p>
+  </footer>
+</div>
+
+<script>
+window.__INIT_STATUS__ = "{{ status }}";
+window.__INIT_PROBLEM__ = {{ problem | tojson }};
+window.__INIT_THEME__ = "{{ theme }}";
+</script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
