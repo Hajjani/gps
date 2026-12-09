@@ -17,7 +17,14 @@ from web_control import WebControl
 from web_animator import WebAnimator
 from workspace import Workspace
 
-app = Flask(__name__)
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FRONTEND_DIR = os.path.join(BASE_DIR, "frontend")
+
+app = Flask(
+    __name__,
+    template_folder=os.path.join(FRONTEND_DIR, "templates"),
+    static_folder=os.path.join(FRONTEND_DIR, "static"),
+)
 app.secret_key = os.environ.get("GPS_SECRET_KEY", "gps-dev-secret-change-me")
 
 # --- built-in providers ---

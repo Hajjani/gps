@@ -33,11 +33,12 @@ Then open http://127.0.0.1:5000, enter a problem, choose a working directory, an
 
 ## Project Layout
 
-- `main.py` / `run.py` — entry point
-- `server.py` — Flask web server and application state
-- `agent.py` — planner/solver agent loop
-- `llm.py` — provider clients and model handling
-- `tools.py` — command execution, file, and search tools
-- `workspace.py` — workspace files and sandboxed `ExperDir`
-- `config.py` — configuration and defaults
-- `templates/`, `static/` — web UI
+- `run.py` — entry point
+- `backend/main.py` — server launcher
+- `backend/server.py` — Flask web server and application state
+- `backend/agent.py` — planner/solver agent loop
+- `backend/llm.py` — provider clients and model handling
+- `backend/tools.py` — command execution, file, and search tools
+- `backend/workspace.py` — workspace files and sandboxed `ExperDir`
+- `backend/config.py` — configuration and defaults
+- `frontend/templates/`, `frontend/static/` — web UI
