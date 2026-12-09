@@ -15,7 +15,7 @@ Everything runs through a browser GUI (Flask) with live logs, file inspection, p
 - Final results written to `nutchell.md`
 
 ## Architecture
-![architecture](assets/gps_architecture.png)
+![architecture](asset/gps_architecture.png)
 
 ## Requirements
 
