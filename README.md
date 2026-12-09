@@ -14,6 +14,9 @@ Everything runs through a browser GUI (Flask) with live logs, file inspection, p
 - Web search and command execution tools
 - Final results written to `nutchell.md`
 
+## Architecture
+![architecture](assets/gps_architecture.png)
+
 ## Requirements
 
 - Python 3.10+
